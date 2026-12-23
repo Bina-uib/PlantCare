@@ -1,4 +1,3 @@
-
 {
   "expo": {
     "name": "Plantcare",
@@ -12,6 +11,7 @@
       "icon": "./assets/expo.icon"
     },
     "android": {
+      "package": "com.binalab.plantcare",
       "permissions": [
         "android.permission.SCHEDULE_EXACT_ALARM"
       ],
@@ -44,6 +44,16 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "3b59c588-a128-45b4-a362-4af22d2ed23b"
+      }
     }
   }
 }

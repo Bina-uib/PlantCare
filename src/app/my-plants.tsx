@@ -131,7 +131,7 @@ function PlantCard({
         </View>
 
         <Text style={styles.frequency}>
-          Every {plant.wateringFrequency || 'not set'}
+          {plant.wateringFrequency || 'not set'}
         </Text>
 
         <View style={styles.statusRow}>
@@ -156,7 +156,7 @@ function PlantCard({
         </View>
 
         <Text style={styles.frequency}>
-          Every {plant.fertilizerFrequency || 'not set'}
+          {plant.fertilizerFrequency || 'not set'}
         </Text>
 
         <View style={styles.actionRow}>
@@ -433,6 +433,7 @@ export default function MyPlantsScreen() {
         )}
       </ScrollView>
 
+      
       {/* Bottom navigation */}
       <View style={styles.bottomNav}>
         <TouchableOpacity
@@ -448,16 +449,23 @@ export default function MyPlantsScreen() {
           <Text style={styles.activeNavText}>My Plants</Text>
         </View>
 
-        <View style={styles.navItem}>
+        <TouchableOpacity
+          style={styles.navItem}
+          onPress={() => router.push('/explore')}
+        >
           <Text style={styles.navIcon}>◷</Text>
           <Text style={styles.navText}>History</Text>
-        </View>
+        </TouchableOpacity>
 
-        <View style={styles.navItem}>
+        <TouchableOpacity
+          style={styles.navItem}
+          onPress={() => router.push('/settings')}
+        >
           <Text style={styles.navIcon}>⚙</Text>
           <Text style={styles.navText}>Settings</Text>
-        </View>
+        </TouchableOpacity>
       </View>
+
 
       {/* Custom Delete Confirmation Modal */}
       <Modal

@@ -128,6 +128,8 @@ export default function HistoryScreen() {
         )}
       </ScrollView>
 
+      
+      {/* Bottom navigation */}
       <View style={styles.bottomNav}>
         <TouchableOpacity
           style={styles.navButton}
@@ -143,17 +145,17 @@ export default function HistoryScreen() {
           <Text style={styles.navItem}>🪴 My Plants</Text>
         </TouchableOpacity>
 
-        <TouchableOpacity
-  style={styles.navButton}
-  onPress={() => router.push('/settings')}
-  activeOpacity={0.7}
->
-  <Text style={styles.navItem}>⚙ Settings</Text>
-</TouchableOpacity>
-
         <View style={styles.navButton}>
-          <Text style={styles.navItem}>⚙ Settings</Text>
+          <Text style={styles.activeTab}>▤ History</Text>
         </View>
+
+        <TouchableOpacity
+          style={styles.navButton}
+          onPress={() => router.push('/settings')}
+          activeOpacity={0.7}
+        >
+          <Text style={styles.navItem}>⚙ Settings</Text>
+        </TouchableOpacity>
       </View>
     </SafeAreaView>
   );
