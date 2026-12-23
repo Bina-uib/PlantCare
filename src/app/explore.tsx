@@ -1,180 +1,337 @@
-import { Image } from 'expo-image';
-import { SymbolView } from 'expo-symbols';
-import { Platform, Pressable, ScrollView, StyleSheet } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { ExternalLink } from '@/components/external-link';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Collapsible } from '@/components/ui/collapsible';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
-import { useTheme } from '@/hooks/use-theme';
+import { CareHistoryItem, usePlants } from '@/context/PlantContext';
+import { router } from 'expo-router';
+import {
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
-export default function TabTwoScreen() {
-  const safeAreaInsets = useSafeAreaInsets();
-  const insets = {
-    ...safeAreaInsets,
-    bottom: safeAreaInsets.bottom + BottomTabInset + Spacing.three,
-  };
-  const theme = useTheme();
+function formatDate(timestamp: number) {
+  const date = new Date(timestamp);
 
-  const contentPlatformStyle = Platform.select({
-    android: {
-      paddingTop: insets.top,
-      paddingLeft: insets.left,
-      paddingRight: insets.right,
-      paddingBottom: insets.bottom,
-    },
-    web: {
-      paddingTop: Spacing.six,
-      paddingBottom: Spacing.four,
-    },
+  return date.toLocaleDateString('en-US', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
   });
+}
+
+function formatTime(timestamp: number) {
+  const date = new Date(timestamp);
+
+  return date.toLocaleTimeString('en-US', {
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
+
+function HistoryCard({ item }: { item: CareHistoryItem }) {
+  const isWatering = item.type === 'watering';
 
   return (
-    <ScrollView
-      style={[styles.scrollView, { backgroundColor: theme.background }]}
-      contentInset={insets}
-      contentContainerStyle={[styles.contentContainer, contentPlatformStyle]}>
-      <ThemedView style={styles.container}>
-        <ThemedView style={styles.titleContainer}>
-          <ThemedText type="subtitle">Explore</ThemedText>
-          <ThemedText style={styles.centerText} themeColor="textSecondary">
-            This starter app includes example{'\n'}code to help you get started.
-          </ThemedText>
+    <View style={styles.historyCard}>
+      <View
+        style={[
+          styles.historyIcon,
+          {
+            backgroundColor: isWatering ? '#E3F2FD' : '#FFF3D6',
+          },
+        ]}
+      >
+        <Text style={styles.iconText}>
+          {isWatering ? '💧' : '🧪'}
+        </Text>
+      </View>
 
-          <ExternalLink href="https://docs.expo.dev" asChild>
-            <Pressable style={({ pressed }) => pressed && styles.pressed}>
-              <ThemedView type="backgroundElement" style={styles.linkButton}>
-                <ThemedText type="link">Expo documentation</ThemedText>
-                <SymbolView
-                  tintColor={theme.text}
-                  name={{ ios: 'arrow.up.right.square', android: 'link', web: 'link' }}
-                  size={12}
-                />
-              </ThemedView>
-            </Pressable>
-          </ExternalLink>
-        </ThemedView>
+      <View style={styles.historyInfo}>
+        <Text style={styles.plantName}>
+          {item.plantEmoji} {item.plantName}
+        </Text>
 
-        <ThemedView style={styles.sectionsWrapper}>
-          <Collapsible title="File-based routing">
-            <ThemedText type="small">
-              This app has two screens: <ThemedText type="code">src/app/index.tsx</ThemedText> and{' '}
-              <ThemedText type="code">src/app/explore.tsx</ThemedText>
-            </ThemedText>
-            <ThemedText type="small">
-              The layout file in <ThemedText type="code">src/app/_layout.tsx</ThemedText> sets up
-              the tab navigator.
-            </ThemedText>
-            <ExternalLink href="https://docs.expo.dev/router/introduction">
-              <ThemedText type="linkPrimary">Learn more</ThemedText>
-            </ExternalLink>
-          </Collapsible>
+        <Text style={styles.activityName}>
+          {isWatering ? 'Watering completed' : 'Fertilizing completed'}
+        </Text>
 
-          <Collapsible title="Android, iOS, and web support">
-            <ThemedView type="backgroundElement" style={styles.collapsibleContent}>
-              <ThemedText type="small">
-                You can open this project on Android, iOS, and the web. To open the web version,
-                press <ThemedText type="smallBold">w</ThemedText> in the terminal running this
-                project.
-              </ThemedText>
-              <Image
-                source={require('@/assets/images/tutorial-web.png')}
-                style={styles.imageTutorial}
-              />
-            </ThemedView>
-          </Collapsible>
+        <Text style={styles.activityDate}>
+          {formatDate(item.completedAt)} • {formatTime(item.completedAt)}
+        </Text>
+      </View>
 
-          <Collapsible title="Images">
-            <ThemedText type="small">
-              For static images, you can use the <ThemedText type="code">@2x</ThemedText> and{' '}
-              <ThemedText type="code">@3x</ThemedText> suffixes to provide files for different
-              screen densities.
-            </ThemedText>
-            <Image source={require('@/assets/images/react-logo.png')} style={styles.imageReact} />
-            <ExternalLink href="https://reactnative.dev/docs/images">
-              <ThemedText type="linkPrimary">Learn more</ThemedText>
-            </ExternalLink>
-          </Collapsible>
+      <View style={styles.completedBadge}>
+        <Text style={styles.completedText}>Done</Text>
+      </View>
+    </View>
+  );
+}
 
-          <Collapsible title="Light and dark mode components">
-            <ThemedText type="small">
-              This template has light and dark mode support. The{' '}
-              <ThemedText type="code">useColorScheme()</ThemedText> hook lets you inspect what the
-              user&apos;s current color scheme is, and so you can adjust UI colors accordingly.
-            </ThemedText>
-            <ExternalLink href="https://docs.expo.dev/develop/user-interface/color-themes/">
-              <ThemedText type="linkPrimary">Learn more</ThemedText>
-            </ExternalLink>
-          </Collapsible>
+export default function HistoryScreen() {
+  const { history, loading } = usePlants();
 
-          <Collapsible title="Animations">
-            <ThemedText type="small">
-              This template includes an example of an animated component. The{' '}
-              <ThemedText type="code">src/components/ui/collapsible.tsx</ThemedText> component uses
-              the powerful <ThemedText type="code">react-native-reanimated</ThemedText> library to
-              animate opening this hint.
-            </ThemedText>
-          </Collapsible>
-        </ThemedView>
-        {Platform.OS === 'web' && <WebBadge />}
-      </ThemedView>
-    </ScrollView>
+  return (
+    <SafeAreaView style={styles.safeArea}>
+      <ScrollView
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={styles.header}>
+          <TouchableOpacity
+            onPress={() => router.replace('/dashboard')}
+            style={styles.backButton}
+          >
+            <Text style={styles.backText}>‹</Text>
+          </TouchableOpacity>
+
+          <View>
+            <Text style={styles.headerTitle}>Care History</Text>
+            <Text style={styles.headerSubtitle}>
+              Your plant care activities 🌱
+            </Text>
+          </View>
+        </View>
+
+        <View style={styles.summaryCard}>
+          <Text style={styles.summaryLabel}>Total Activities</Text>
+          <Text style={styles.summaryNumber}>{history.length}</Text>
+          <Text style={styles.summaryDescription}>
+            Plant care activities completed
+          </Text>
+        </View>
+
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionTitle}>Recent Activities</Text>
+          <Text style={styles.sectionCount}>
+            {history.length} activities
+          </Text>
+        </View>
+
+        {loading ? (
+          <View style={styles.emptyContainer}>
+            <Text style={styles.emptyText}>Loading history...</Text>
+          </View>
+        ) : history.length === 0 ? (
+          <View style={styles.emptyContainer}>
+            <Text style={styles.emptyEmoji}>🌱</Text>
+            <Text style={styles.emptyTitle}>No History Yet</Text>
+            <Text style={styles.emptyDescription}>
+              Your completed watering and fertilizing activities
+              will appear here.
+            </Text>
+          </View>
+        ) : (
+          history.map((item) => (
+            <HistoryCard key={item.id} item={item} />
+          ))
+        )}
+      </ScrollView>
+
+      <View style={styles.bottomNav}>
+        <TouchableOpacity
+          style={styles.navButton}
+          onPress={() => router.replace('/dashboard')}
+        >
+          <Text style={styles.navItem}>⌂ Home</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={styles.navButton}
+          onPress={() => router.push('/my-plants')}
+        >
+          <Text style={styles.navItem}>🪴 My Plants</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+  style={styles.navButton}
+  onPress={() => router.push('/settings')}
+  activeOpacity={0.7}
+>
+  <Text style={styles.navItem}>⚙ Settings</Text>
+</TouchableOpacity>
+
+        <View style={styles.navButton}>
+          <Text style={styles.navItem}>⚙ Settings</Text>
+        </View>
+      </View>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  scrollView: {
+  safeArea: {
+    flex: 1,
+    backgroundColor: '#F7F9F5',
+  },
+  scrollContent: {
+    paddingHorizontal: 20,
+    paddingTop: 16,
+    paddingBottom: 24,
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+    marginBottom: 24,
+  },
+  backButton: {
+    width: 42,
+    height: 42,
+    borderRadius: 14,
+    backgroundColor: '#E8F0E4',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  backText: {
+    fontSize: 30,
+    color: '#426B45',
+    lineHeight: 34,
+  },
+  headerTitle: {
+    fontSize: 23,
+    fontWeight: 'bold',
+    color: '#294B32',
+  },
+  headerSubtitle: {
+    fontSize: 13,
+    color: '#879487',
+    marginTop: 3,
+  },
+  summaryCard: {
+    backgroundColor: '#4F8055',
+    borderRadius: 20,
+    padding: 22,
+    marginBottom: 28,
+  },
+  summaryLabel: {
+    fontSize: 14,
+    color: '#E5F1E4',
+  },
+  summaryNumber: {
+    fontSize: 38,
+    fontWeight: 'bold',
+    color: '#FFFFFF',
+    marginTop: 6,
+  },
+  summaryDescription: {
+    fontSize: 13,
+    color: '#E5F1E4',
+    marginTop: 3,
+  },
+  sectionHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 14,
+  },
+  sectionTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#294B32',
+  },
+  sectionCount: {
+    fontSize: 12,
+    color: '#899589',
+  },
+  historyCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
+    padding: 15,
+    marginBottom: 12,
+    borderWidth: 1,
+    borderColor: '#EDF1EA',
+  },
+  historyIcon: {
+    width: 46,
+    height: 46,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 12,
+  },
+  iconText: {
+    fontSize: 22,
+  },
+  historyInfo: {
     flex: 1,
   },
-  contentContainer: {
-    flexDirection: 'row',
-    justifyContent: 'center',
+  plantName: {
+    fontSize: 14,
+    fontWeight: 'bold',
+    color: '#354D38',
   },
-  container: {
-    maxWidth: MaxContentWidth,
-    flexGrow: 1,
+  activityName: {
+    fontSize: 12,
+    color: '#627464',
+    marginTop: 4,
   },
-  titleContainer: {
-    gap: Spacing.three,
+  activityDate: {
+    fontSize: 11,
+    color: '#A0A99F',
+    marginTop: 5,
+  },
+  completedBadge: {
+    backgroundColor: '#E5F3E5',
+    paddingHorizontal: 9,
+    paddingVertical: 5,
+    borderRadius: 10,
+  },
+  completedText: {
+    fontSize: 10,
+    fontWeight: 'bold',
+    color: '#4F8055',
+  },
+  emptyContainer: {
     alignItems: 'center',
-    paddingHorizontal: Spacing.four,
-    paddingVertical: Spacing.six,
+    justifyContent: 'center',
+    backgroundColor: '#FFFFFF',
+    borderRadius: 18,
+    paddingHorizontal: 25,
+    paddingVertical: 45,
   },
-  centerText: {
+  emptyEmoji: {
+    fontSize: 45,
+    marginBottom: 12,
+  },
+  emptyTitle: {
+    fontSize: 17,
+    fontWeight: 'bold',
+    color: '#35583A',
+  },
+  emptyText: {
+    fontSize: 14,
+    color: '#879487',
+  },
+  emptyDescription: {
+    fontSize: 13,
+    color: '#929D91',
     textAlign: 'center',
+    lineHeight: 20,
+    marginTop: 8,
   },
-  pressed: {
-    opacity: 0.7,
-  },
-  linkButton: {
+  bottomNav: {
     flexDirection: 'row',
-    paddingHorizontal: Spacing.four,
-    paddingVertical: Spacing.two,
-    borderRadius: Spacing.five,
+    backgroundColor: '#FFFFFF',
+    borderTopWidth: 1,
+    borderTopColor: '#EDF1EA',
+    paddingVertical: 13,
+    paddingHorizontal: 5,
+  },
+  navButton: {
+    flex: 1,
+    alignItems: 'center',
     justifyContent: 'center',
-    gap: Spacing.one,
-    alignItems: 'center',
   },
-  sectionsWrapper: {
-    gap: Spacing.five,
-    paddingHorizontal: Spacing.four,
-    paddingTop: Spacing.three,
+  navItem: {
+    fontSize: 11,
+    color: '#899589',
   },
-  collapsibleContent: {
-    alignItems: 'center',
-  },
-  imageTutorial: {
-    width: '100%',
-    aspectRatio: 296 / 171,
-    borderRadius: Spacing.three,
-    marginTop: Spacing.two,
-  },
-  imageReact: {
-    width: 100,
-    height: 100,
-    alignSelf: 'center',
+  activeTab: {
+    fontSize: 11,
+    fontWeight: 'bold',
+    color: '#4F8055',
   },
 });

@@ -1,98 +1,199 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
+
+import { router } from 'expo-router';
+import { useEffect, useRef } from 'react';
+import {
+  Animated,
+  Easing,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+export default function WelcomeScreen() {
+  const floatAnim = useRef(new Animated.Value(0)).current;
 
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
+  useEffect(() => {
+    const animation = Animated.loop(
+      Animated.sequence([
+        Animated.timing(floatAnim, {
+          toValue: -12,
+          duration: 1200,
+          easing: Easing.inOut(Easing.ease),
+          useNativeDriver: true,
+        }),
+        Animated.timing(floatAnim, {
+          toValue: 0,
+          duration: 1200,
+          easing: Easing.inOut(Easing.ease),
+          useNativeDriver: true,
+        }),
+      ])
     );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
+
+    animation.start();
+    return () => animation.stop();
+  }, [floatAnim]);
+
   return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
-  );
-}
+    <SafeAreaView style={styles.container}>
+      <View style={styles.content}>
+        <View style={styles.logoBadge}>
+          <Text style={styles.logoBadgeText}>🌿 PLANT CARE</Text>
+        </View>
 
-export default function HomeScreen() {
-  return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
+        <Animated.View
+          style={[
+            styles.illustration,
+            { transform: [{ translateY: floatAnim }] },
+          ]}
+        >
+          <View style={styles.circle}>
+            <Text style={styles.plantEmoji}>🪴</Text>
+            <Text style={styles.sparkle}>✨</Text>
+            <Text style={styles.smallLeaf}>🌱</Text>
+          </View>
+        </Animated.View>
 
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
+        <Text style={styles.welcome}>Welcome to</Text>
+        <Text style={styles.appName}>PlantCare!</Text>
 
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
-          />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
+        <Text style={styles.description}>
+          Your little green companion for happier,
+          healthier plants.
+        </Text>
 
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
+        <View style={styles.features}>
+          <Text style={styles.feature}>💧  Never miss watering day</Text>
+          <Text style={styles.feature}>🌱  Keep track of plant care</Text>
+          <Text style={styles.feature}>💚  Help your plants grow</Text>
+        </View>
+
+        <TouchableOpacity
+          style={styles.button}
+          activeOpacity={0.85}
+          onPress={() => router.push('/login')}
+        >
+          <Text style={styles.buttonText}>Let's Get Started</Text>
+          <Text style={styles.buttonArrow}>→</Text>
+        </TouchableOpacity>
+
+        <Text style={styles.footer}>
+          Grow with care, one day at a time.
+        </Text>
+      </View>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    justifyContent: 'center',
-    flexDirection: 'row',
+    backgroundColor: '#F8F7F0',
   },
-  safeArea: {
+  content: {
     flex: 1,
-    paddingHorizontal: Spacing.four,
-    alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
-  },
-  heroSection: {
-    alignItems: 'center',
+    paddingHorizontal: 30,
     justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
+    alignItems: 'center',
   },
-  title: {
+  logoBadge: {
+    backgroundColor: '#E8EFE5',
+    paddingHorizontal: 17,
+    paddingVertical: 9,
+    borderRadius: 25,
+    marginBottom: 35,
+  },
+  logoBadgeText: {
+    color: '#386641',
+    fontSize: 12,
+    fontWeight: 'bold',
+    letterSpacing: 1.5,
+  },
+  illustration: {
+    marginBottom: 30,
+  },
+  circle: {
+    width: 210,
+    height: 210,
+    borderRadius: 105,
+    backgroundColor: '#E5F0DF',
+    justifyContent: 'center',
+    alignItems: 'center',
+    position: 'relative',
+  },
+  plantEmoji: {
+    fontSize: 105,
+  },
+  sparkle: {
+    position: 'absolute',
+    top: 22,
+    right: 20,
+    fontSize: 28,
+  },
+  smallLeaf: {
+    position: 'absolute',
+    bottom: 20,
+    left: 18,
+    fontSize: 30,
+  },
+  welcome: {
+    color: '#526B50',
+    fontSize: 23,
+    fontWeight: '600',
+  },
+  appName: {
+    color: '#386641',
+    fontSize: 39,
+    fontWeight: 'bold',
+    marginTop: 3,
+  },
+  description: {
+    color: '#879183',
+    fontSize: 14,
     textAlign: 'center',
+    lineHeight: 22,
+    marginTop: 12,
+    maxWidth: 280,
   },
-  code: {
-    textTransform: 'uppercase',
-  },
-  stepContainer: {
-    gap: Spacing.three,
+  features: {
     alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 18,
+    padding: 18,
+    marginTop: 28,
+    gap: 13,
+  },
+  feature: {
+    color: '#526B50',
+    fontSize: 13,
+    fontWeight: '500',
+  },
+  button: {
+    width: '100%',
+    height: 57,
+    backgroundColor: '#386641',
+    borderRadius: 16,
+    marginTop: 28,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  buttonText: {
+    color: '#FFFFFF',
+    fontSize: 16,
+    fontWeight: 'bold',
+  },
+  buttonArrow: {
+    color: '#FFFFFF',
+    fontSize: 21,
+    position: 'absolute',
+    right: 22,
+  },
+  footer: {
+    color: '#9AA595',
+    fontSize: 11,
+    marginTop: 23,
   },
 });

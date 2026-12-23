@@ -33,6 +33,15 @@ yarn-error.*
 # local env files
 .env*.local
 
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Firebase private credentials
+service-account*.json
+firebase-adminsdk*.json
+
 # typescript
 *.tsbuildinfo
 
